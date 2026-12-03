@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>schedule-board</title>
+  <link rel="icon" href="/static/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/static/style.css?v=brand">
+</head>
+<body>
+  <div class="shell">
+  <aside class="panel">
+    <div class="panel-body">
+    <h1>schedule-board</h1>
+    <fieldset>
+      <legend>Задача</legend>
+      <label><input type="radio" name="model" value="level" checked> уровневая стратегия</label>
+      <label><input type="radio" name="model" value="lexicographic"> лексикографическая стратегия</label>
+      <label><input type="radio" name="model" value="critical_path"> метод критического пути</label>
+    </fieldset>
+    <section class="slots">
+      <label>Генератор
+        <select id="generator"></select>
+      </label>
+      <label>Валидатор
+        <select id="validator"></select>
+      </label>
+      <label>Стратегия
+        <select id="strategy"></select>
+      </label>
+    </section>
+    <section>
+      <h2>Параметры генерации графа</h2>
+      <div class="fields">
+        <label>вершины <input id="vertex-count" type="number" inputmode="numeric" value="6"></label>
+        <label>компоненты связности <input id="component-count" type="number" inputmode="numeric" value="1"></label>
+        <label><input id="has-cycle" type="checkbox"> цикл</label>
+        <label id="structure-field" hidden><input id="structure" type="checkbox"> нарушение структуры обратно ориентированного дерева</label>
+        <label id="transitive-field" hidden><input id="transitive" type="checkbox"> транзитивные дуги</label>
+        <label id="min-duration-field" hidden>минимальная длительность
+          <input id="min-duration" type="number" inputmode="numeric" value="1">
+        </label>
+        <label id="max-duration-field" hidden>максимальная длительность
+          <input id="max-duration" type="number" inputmode="numeric" value="5">
+        </label>
+      </div>
+      <button id="generate" type="button">Сгенерировать</button>
+    </section>
+    <section>
+      <button id="validate" type="button">Проверить</button>
+    </section>
+    <section>
+      <label id="executor-field" hidden>Число исполнителей
+        <input id="executor-count" type="number" inputmode="numeric" value="2">
+      </label>
+      <button id="schedule" type="button">Построить расписание</button>
+    </section>
+    </div>
+    <p id="message" role="alert"></p>
+  </aside>
+  <main>
+  <section class="results">
+    <div>
+      <h2>Граф</h2>
+      <img id="graph-image" alt="">
+    </div>
+    <div>
+      <details id="report-details" open>
+        <summary><h2>Заключение</h2></summary>
+        <pre id="report"></pre>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h2>Длительность<span id="duration"></span></h2>
+    <h2>Диаграмма Ганта</h2>
+    <img id="gantt-image" alt="">
+  </section>
+
+  </main>
+  </div>
+  <script id="team-catalog" type="application/json">__TEAM_CATALOG__</script>
+  <script src="/static/app.js?v=fold"></script>
+</body>
+</html>
