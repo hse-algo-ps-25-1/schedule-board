@@ -1,5 +1,4 @@
-"""Стратегия уровневой стратегии команды Problems
-"""
+"""Стратегия уровневой стратегии команды Problems"""
 
 import networkx as nx
 
@@ -20,9 +19,9 @@ class LevelScheduleBuilder(LevelScheduleBuilderBase):
 
         self.__validate_params(graph, executor_count)
 
-        matrix = nx.to_numpy_array(graph, dtype=int).tolist()
+        nodes = sorted(graph)
+        matrix = nx.to_numpy_array(graph, nodelist=nodes, dtype=int).tolist()
         priorities = self.__set_priorities(matrix)
-        nodes = list(graph)
 
         return self.__create_schedule(nodes, matrix, priorities, executor_count)
 
@@ -37,9 +36,7 @@ class LevelScheduleBuilder(LevelScheduleBuilderBase):
             for i in range(n):
                 if not completed[i]:
                     all_parents_completed = all(
-                        completed[parent]
-                        for parent in range(n)
-                        if matrix[parent][i] == 1
+                        completed[parent] for parent in range(n) if matrix[parent][i] == 1
                     )
                     if all_parents_completed:
                         ready_tasks.append((priorities[i], i))
@@ -90,20 +87,26 @@ class LevelScheduleBuilder(LevelScheduleBuilderBase):
         return priorities
 
     def __validate_params(self, graph, executor_count):
+        if len(graph.nodes()) == 0:
+            raise ValueError("В графе нет работ, расписание построить нельзя.")
+
         if not isinstance(executor_count, int) or isinstance(executor_count, bool):
-            raise Exception("Количество исполнителей не является целым числом!")
+            raise TypeError("Количество исполнителей должно быть целым числом.")
 
         if executor_count <= 0:
-            raise Exception("Количество исполнителей меньше или равно нулю!")
+            raise ValueError("Количество исполнителей должно быть больше нуля.")
 
         if not nx.is_directed_acyclic_graph(graph):
-            raise Exception("В графе присутствуют циклы!")
+            raise ValueError("В орграфе есть цикл, расписания нет.")
 
         matrix = nx.to_numpy_array(graph, dtype=int).tolist()
 
         if executor_count > len(matrix):
-            raise Exception("Количество исполнителей больше чем вершин графа!")
+            raise ValueError("Количество исполнителей не может быть больше числа работ.")
 
         for node in matrix:
             if sum(node) > 1:
-                raise Exception("Структура графа не соответствует обратно ориентированному дереву!")
+                raise ValueError(
+                    "Граф не является лесом, ориентированным к корню: "
+                    "из работы выходит больше одной дуги."
+                )
