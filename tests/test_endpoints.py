@@ -10,7 +10,9 @@ from schedule_board.controller.scheduling_model import SchedulingModel
 def test_page_lists_demo_for_every_role():
     response = TestClient(create_app()).get("/")
     assert response.status_code == 200
-    start = response.text.index('type="application/json">') + len('type="application/json">')
+    start = response.text.index('type="application/json">') + len(
+        'type="application/json">'
+    )
     catalog = json.loads(response.text[start:].split("</script>", 1)[0])
     for model in SchedulingModel:
         for role in Role:

@@ -5,7 +5,11 @@ class Task:
         """Создаёт работу с непустым именем и длительностью больше нуля"""
         if not isinstance(name, str) or name == "":
             raise ValueError("Имя работы — непустая строка.")
-        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration <= 0:
+        if (
+            isinstance(duration, bool)
+            or not isinstance(duration, (int, float))
+            or duration <= 0
+        ):
             raise ValueError("Длительность — число больше нуля.")
         self.name = name
         self.duration = duration

@@ -5,7 +5,9 @@
 
 import networkx as nx
 
-from schedule_board.domain.roles import CriticalPathGraphValidator as CriticalPathGraphValidatorBase
+from schedule_board.domain.roles import (
+    CriticalPathGraphValidator as CriticalPathGraphValidatorBase,
+)
 
 
 class CriticalPathGraphValidator(CriticalPathGraphValidatorBase):

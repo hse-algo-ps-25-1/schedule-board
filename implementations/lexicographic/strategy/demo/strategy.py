@@ -13,7 +13,9 @@ from schedule_board.domain.task import Task
 class LexicographicScheduleBuilder(LexicographicScheduleBuilderBase):
     """Стратегия лексикографической стратегии"""
 
-    def build(self, graph: nx.DiGraph, transitive_edges: list[tuple[str, str]]) -> Schedule:
+    def build(
+        self, graph: nx.DiGraph, transitive_edges: list[tuple[str, str]]
+    ) -> Schedule:
         """Возвращает расписание. У этой задачи ленты две.
 
         ``transitive_edges`` — пары имён транзитивных дуг, которые передаёт оболочка.

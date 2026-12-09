@@ -136,7 +136,9 @@ def _generate(importer, codec, model, team, payload) -> dict[str, Any]:
         raise MissingImplementation
     parameters = _PARAMETER_TYPES[model].model_validate(payload["parameters"])
     generated = generator.generate(parameters)
-    if not isinstance(generated.graph, nx.DiGraph) or not isinstance(generated.image, bytes):
+    if not isinstance(generated.graph, nx.DiGraph) or not isinstance(
+        generated.image, bytes
+    ):
         raise TypeError("generate")
     return {
         "image": b64encode(generated.image).decode("ascii"),
@@ -154,7 +156,9 @@ def _validate(importer, codec, model, team, payload) -> dict[str, Any]:
     cycle = validator.cycle(graph)
     if isinstance(component_count, bool) or not isinstance(component_count, int):
         raise TypeError("component_count")
-    if not isinstance(cycle, (list, tuple)) or not all(isinstance(name, str) for name in cycle):
+    if not isinstance(cycle, (list, tuple)) or not all(
+        isinstance(name, str) for name in cycle
+    ):
         raise TypeError("cycle")
     extra = _model_value(validator, model, graph)
     return {

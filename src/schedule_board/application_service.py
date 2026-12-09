@@ -1,7 +1,9 @@
 from base64 import b64encode
 
 from schedule_board.controller.requests.generation_request import GenerationRequest
-from schedule_board.controller.requests.level_schedule_request import LevelScheduleRequest
+from schedule_board.controller.requests.level_schedule_request import (
+    LevelScheduleRequest,
+)
 from schedule_board.controller.requests.lexicographic_schedule_request import (
     LexicographicScheduleRequest,
 )
@@ -113,7 +115,10 @@ class ApplicationService:
         ):
             raise InvalidStep("Перечень транзитивных дуг задан недопустимым значением.")
         graph = self._restore(request.graph)
-        if request.model is SchedulingModel.level and executor_count > graph.number_of_nodes():
+        if (
+            request.model is SchedulingModel.level
+            and executor_count > graph.number_of_nodes()
+        ):
             raise InvalidStep("Число исполнителей больше числа вершин графа.")
         payload = {
             "operation": "build_schedule",
@@ -124,7 +129,9 @@ class ApplicationService:
         if executor_count is not None:
             payload["executor_count"] = executor_count
         if request.model is SchedulingModel.lexicographic:
-            payload["transitive_edges"] = [list(pair) for pair in request.transitive_edges]
+            payload["transitive_edges"] = [
+                list(pair) for pair in request.transitive_edges
+            ]
         outcome = self._run(payload)
         schedule = _schedule_from_outcome(outcome)
         image = b64encode(self._gantt.render(schedule)).decode("ascii")
@@ -199,7 +206,12 @@ def _edge_pairs(value) -> bool:
         if not isinstance(pair, (list, tuple)) or len(pair) != 2:
             return False
         left, right = pair
-        if not isinstance(left, str) or not isinstance(right, str) or left == "" or right == "":
+        if (
+            not isinstance(left, str)
+            or not isinstance(right, str)
+            or left == ""
+            or right == ""
+        ):
             return False
     return True
 
@@ -211,7 +223,9 @@ def _positive_int(value) -> bool:
 
 def _in_range(value, low: int, high: int) -> bool:
     """Целое в закрытом диапазоне. Логическое значение числом не считается."""
-    return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
+    return (
+        isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
+    )
 
 
 def _schedule_from_outcome(outcome: dict) -> Schedule:
@@ -220,7 +234,11 @@ def _schedule_from_outcome(outcome: dict) -> Schedule:
     for raw_lane in outcome["lanes"]:
         lane = [
             ScheduleItem(
-                None if item["is_downtime"] else Task(item["task_name"], item["duration"]),
+                (
+                    None
+                    if item["is_downtime"]
+                    else Task(item["task_name"], item["duration"])
+                ),
                 item["start"],
                 item["duration"],
             )
@@ -238,7 +256,9 @@ def _report(model, vertex_count, component_count, cycle, extra) -> str:
     ]
     names = list(cycle)
     if names:
-        shown = names if names[0] == names[-1] and len(names) > 1 else [*names, names[0]]
+        shown = (
+            names if names[0] == names[-1] and len(names) > 1 else [*names, names[0]]
+        )
         lines.append("Цикл: " + " → ".join(shown))
     else:
         lines.append("Цикл: цикла нет")
