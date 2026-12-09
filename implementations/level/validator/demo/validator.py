@@ -31,7 +31,7 @@ class LevelGraphValidator(LevelGraphValidatorBase):
         return [edges[0][0]] + [edge[1] for edge in edges]
 
     def has_structure_violation(self, graph: nx.DiGraph) -> bool:
-        """Признак нарушения структуры обратно ориентированного дерева."""
+        """Признак нарушения структуры обратно ориентированного дерева"""
         if any(degree > 1 for _, degree in graph.out_degree()):
             return True
 
