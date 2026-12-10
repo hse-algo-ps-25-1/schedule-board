@@ -6,8 +6,6 @@ from .validator import LevelGraphValidator
 def test_valid_in_tree_forest() -> None:
     """Лес из двух деревьев, ориентированных к корням-стокам."""
     graph = nx.DiGraph()
-    # Дерево 1: a -> c, b -> c (сток c)
-    # Дерево 2: d -> e (сток e)
     graph.add_nodes_from(["a", "b", "c", "d", "e"])
     graph.add_edges_from([("a", "c"), ("b", "c"), ("d", "e")])
 
