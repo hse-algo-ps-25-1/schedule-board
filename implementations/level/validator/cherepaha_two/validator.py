@@ -1,4 +1,4 @@
-from collections import deque
+from typing import Any
 
 import networkx as nx
 
@@ -17,24 +17,22 @@ class LevelGraphValidator(LevelGraphValidatorBase):
         return nx.number_weakly_connected_components(graph)
 
     def cycle(self, graph: nx.DiGraph) -> list[str]:
-        """Имена вершин одного цикла в порядке обхода.
-        Пустой список означает, что цикла нет.
-        """
-        state: dict[str, int] = {str(node): 0 for node in graph.nodes()}
-        path: list[str] = []
+        """Имена вершин одного цикла в порядке обхода с возвратом к начальной."""
+        state: dict[Any, int] = {node: 0 for node in graph.nodes()}
+        path: list[Any] = []
 
-        def dfs(u: str) -> list[str]:
+        def dfs(u: Any) -> list[str]:
             state[u] = 1
             path.append(u)
 
             for v in graph.successors(u):
-                sv = str(v)
-                v_state = state.get(sv, 0)
+                v_state = state.get(v, 0)
                 if v_state == 1:
-                    start_idx = path.index(sv)
-                    return path[start_idx:] + [sv]
+                    start_idx = path.index(v)
+                    cycle_nodes = path[start_idx:] + [v]
+                    return [str(n) for n in cycle_nodes]
                 if v_state == 0:
-                    found = dfs(sv)
+                    found = dfs(v)
                     if found:
                         return found
 
@@ -43,9 +41,8 @@ class LevelGraphValidator(LevelGraphValidatorBase):
             return []
 
         for node in graph.nodes():
-            snode = str(node)
-            if state[snode] == 0:
-                found_cycle = dfs(snode)
+            if state[node] == 0:
+                found_cycle = dfs(node)
                 if found_cycle:
                     return found_cycle
 
@@ -64,42 +61,13 @@ class LevelGraphValidator(LevelGraphValidatorBase):
                 return True
 
         for comp_nodes in nx.weakly_connected_components(graph):
-            comp_list = [str(n) for n in comp_nodes]
-            comp_set = set(comp_list)
+            sub = graph.subgraph(comp_nodes)
+            node_count = sub.number_of_nodes()
 
-            undirected_edges_twice = 0
-            visited: set[str] = set()
-            queue: deque[str] = deque([comp_list[0]])
-            visited.add(comp_list[0])
-
-            while queue:
-                curr = queue.popleft()
-                neighbors: set[str] = set()
-                for pred in graph.predecessors(curr):
-                    sp = str(pred)
-                    if sp in comp_set:
-                        neighbors.add(sp)
-                for succ in graph.successors(curr):
-                    ss = str(succ)
-                    if ss in comp_set:
-                        neighbors.add(ss)
-                undirected_edges_twice += len(neighbors)
-                for nxt in neighbors:
-                    if nxt not in visited:
-                        visited.add(nxt)
-                        queue.append(nxt)
-
-            if len(visited) != len(comp_list):
+            if sub.number_of_edges() != node_count - 1:
                 return True
 
-            if undirected_edges_twice // 2 != len(comp_list) - 1:
-                return True
-
-            sinks = [
-                n
-                for n in comp_list
-                if sum(1 for v in graph.successors(n) if str(v) in comp_set) == 0
-            ]
+            sinks = [n for n in sub.nodes() if sub.out_degree(n) == 0]
             if len(sinks) != 1:
                 return True
 
