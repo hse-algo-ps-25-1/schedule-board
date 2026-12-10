@@ -4,67 +4,59 @@ from .validator import LevelGraphValidator
 
 
 def test_valid_in_tree_forest() -> None:
-    """Лес из двух деревьев, ориентированных к корням-стокам."""
+    """Корректный лес из двух деревьев, ориентированных к стокам."""
     graph = nx.DiGraph()
     graph.add_nodes_from(["a", "b", "c", "d", "e"])
     graph.add_edges_from([("a", "c"), ("b", "c"), ("d", "e")])
 
     validator = LevelGraphValidator()
-    comp_count, cycle, broken = validator.validate(graph)
-
-    assert comp_count == 2
-    assert cycle == []
-    assert broken is False
+    assert validator.component_count(graph) == 2
+    assert validator.cycle(graph) == []
+    assert validator.has_structure_violation(graph) is False
 
 
-def test_single_node_is_valid_in_tree() -> None:
-    """Одна изолированная вершина — валидное дерево с единственным стоком."""
+def test_single_node_graph() -> None:
+    """Одна вершина — валидное дерево с единственным стоком."""
     graph = nx.DiGraph()
     graph.add_node("a")
 
     validator = LevelGraphValidator()
-    comp_count, cycle, broken = validator.validate(graph)
-
-    assert comp_count == 1
-    assert cycle == []
-    assert broken is False
+    assert validator.component_count(graph) == 1
+    assert validator.cycle(graph) == []
+    assert validator.has_structure_violation(graph) is False
 
 
-def test_cycle_is_reported_and_counts_as_violation() -> None:
-    """Наличие цикла возвращается в списке и считается нарушением структуры."""
+def test_cycle_is_found_and_counts_as_violation() -> None:
+    """Цикл возвращается с возвратом к началу и считается нарушением структуры."""
     graph = nx.DiGraph()
     graph.add_edges_from([("a", "b"), ("b", "c"), ("c", "a")])
 
     validator = LevelGraphValidator()
-    comp_count, cycle, broken = validator.validate(graph)
+    assert validator.component_count(graph) == 1
 
-    assert comp_count == 1
-    assert len(cycle) >= 4
-    assert cycle[0] == cycle[-1]
-    assert broken is True
+    found_cycle = validator.cycle(graph)
+    assert len(found_cycle) >= 4
+    assert found_cycle[0] == found_cycle[-1]
+    assert validator.has_structure_violation(graph) is True
 
 
 def test_more_than_one_outgoing_edge_violates_structure() -> None:
-    """Если из вершины выходит больше одной дуги — нарушение структуры."""
+    """Исходящих дуг больше одной нарушает структуру обратно ориентированного дерева."""
     graph = nx.DiGraph()
     graph.add_edges_from([("a", "b"), ("a", "c")])
 
     validator = LevelGraphValidator()
-    comp_count, cycle, broken = validator.validate(graph)
-
-    assert comp_count == 1
-    assert cycle == []
-    assert broken is True
+    assert validator.component_count(graph) == 1
+    assert validator.cycle(graph) == []
+    assert validator.has_structure_violation(graph) is True
 
 
-def test_two_sinks_in_weak_component_violates_structure() -> None:
-    """Слабо связная компонента с двумя стоками нарушает структуру."""
+def test_extra_edge_in_weak_component_violates_structure() -> None:
+    """Лишняя дуга в компоненте слабой связности нарушает структуру дерева."""
     graph = nx.DiGraph()
     graph.add_edges_from([("a", "c"), ("b", "c"), ("a", "b")])
 
     validator = LevelGraphValidator()
-    comp_count, cycle, broken = validator.validate(graph)
-
-    assert comp_count == 1
-    assert cycle == []
-    assert broken is True
+    assert validator.component_count(graph) == 1
+    assert validator.cycle(graph) == []
+    assert validator.has_structure_violation(graph) is True
