@@ -2,9 +2,7 @@ import networkx as nx
 
 from schedule_board.application_service import ApplicationService, InvalidStep
 from schedule_board.controller.requests.generation_request import GenerationRequest
-from schedule_board.controller.requests.level_schedule_request import (
-    LevelScheduleRequest,
-)
+from schedule_board.controller.requests.level_schedule_request import LevelScheduleRequest
 from schedule_board.controller.requests.lexicographic_schedule_request import (
     LexicographicScheduleRequest,
 )
@@ -81,9 +79,7 @@ def test_step_does_not_start_for_invalid_request():
     service = ApplicationService(step)
     graph = _graph(("a",))
     requests = [
-        GenerationRequest(
-            team="", model=SchedulingModel.level, parameters=_level_parameters()
-        ),
+        GenerationRequest(team="", model=SchedulingModel.level, parameters=_level_parameters()),
         GenerationRequest(
             team="demo",
             model=SchedulingModel.level,
@@ -99,9 +95,7 @@ def test_step_does_not_start_for_invalid_request():
             model=SchedulingModel.level,
             parameters=_level_parameters(vertex_count=0),
         ),
-        ValidationRequest(
-            team="demo", model=SchedulingModel.level, graph={"nodes": "bad"}
-        ),
+        ValidationRequest(team="demo", model=SchedulingModel.level, graph={"nodes": "bad"}),
         LevelScheduleRequest(
             team="demo",
             model=SchedulingModel.level,

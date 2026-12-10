@@ -8,14 +8,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from schedule_board.application_service import ApplicationService, InvalidStep
-from schedule_board.controller.problems.implementation_failure import (
-    ImplementationFailure,
-)
+from schedule_board.controller.problems.implementation_failure import ImplementationFailure
 from schedule_board.controller.problems.invalid_step_request import InvalidStepRequest
 from schedule_board.controller.requests.generation_request import GenerationRequest
-from schedule_board.controller.requests.level_schedule_request import (
-    LevelScheduleRequest,
-)
+from schedule_board.controller.requests.level_schedule_request import LevelScheduleRequest
 from schedule_board.controller.requests.lexicographic_schedule_request import (
     LexicographicScheduleRequest,
 )
@@ -50,18 +46,14 @@ _PAGE = Path(__file__).resolve().parent.parent / "page" / "index.html"
 class Controller:
     """Принимает запрос страницы или шага и возвращает ответ"""
 
-    def __init__(
-        self, service: ApplicationService, importer: ImplementationImporter
-    ) -> None:
+    def __init__(self, service: ApplicationService, importer: ImplementationImporter) -> None:
         self._service = service
         self._importer = importer
 
     def deliver_page(self) -> HTMLResponse:
         """Отдаёт страницу вместе с именами команд"""
         catalog = {
-            model.value: {
-                role.value: self._importer.team_names(model, role) for role in Role
-            }
+            model.value: {role.value: self._importer.team_names(model, role) for role in Role}
             for model in SchedulingModel
         }
         html = _PAGE.read_text(encoding="utf-8")
@@ -182,9 +174,7 @@ def _generation_request(data: dict) -> GenerationRequest:
     try:
         parameters = parameter_type.model_validate(raw)
     except ValidationError:
-        raise InvalidStep(
-            "Параметры генерации заданы недопустимым значением."
-        ) from None
+        raise InvalidStep("Параметры генерации заданы недопустимым значением.") from None
     return GenerationRequest(team=team, model=model, parameters=parameters)
 
 
@@ -242,12 +232,7 @@ def _edge_pairs(value) -> bool:
         if not isinstance(pair, (list, tuple)) or len(pair) != 2:
             return False
         left, right = pair
-        if (
-            not isinstance(left, str)
-            or not isinstance(right, str)
-            or left == ""
-            or right == ""
-        ):
+        if not isinstance(left, str) or not isinstance(right, str) or left == "" or right == "":
             return False
     return True
 

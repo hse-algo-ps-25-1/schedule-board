@@ -38,15 +38,11 @@ class GanttBuilder:
         """Возвращает PNG диаграммы по расписанию"""
         colors = _job_colors(schedule)
         font = font_manager.FontProperties(fname=str(_FONT_PATH))
-        figure, axes = plt.subplots(
-            figsize=(8, max(3, 0.55 * schedule.executor_count + 1.2))
-        )
+        figure, axes = plt.subplots(figsize=(8, max(3, 0.55 * schedule.executor_count + 1.2)))
         for index in range(schedule.executor_count):
             for item in schedule.get_schedule_for_executor(index):
                 color = _DOWNTIME_COLOR if item.is_downtime else colors[item.task_name]
-                axes.barh(
-                    index, item.duration, left=item.start, height=0.6, color=color
-                )
+                axes.barh(index, item.duration, left=item.start, height=0.6, color=color)
                 if not item.is_downtime and item.task_name:
                     axes.text(
                         item.start + item.duration / 2,
@@ -57,9 +53,7 @@ class GanttBuilder:
                         color="white",
                         fontproperties=font,
                     )
-        labels = [
-            f"исполнитель {index + 1}" for index in range(schedule.executor_count)
-        ]
+        labels = [f"исполнитель {index + 1}" for index in range(schedule.executor_count)]
         axes.set_yticks(range(schedule.executor_count), labels=labels)
         for label in axes.get_yticklabels():
             label.set_fontproperties(font)

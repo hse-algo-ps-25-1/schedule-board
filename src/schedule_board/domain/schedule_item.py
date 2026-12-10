@@ -15,11 +15,7 @@ class ScheduleItem:
             raise ValueError("Работа — объект Task либо отсутствие работы для простоя.")
         if isinstance(start, bool) or not isinstance(start, (int, float)) or start < 0:
             raise ValueError("Начало — число не меньше нуля.")
-        if (
-            isinstance(duration, bool)
-            or not isinstance(duration, (int, float))
-            or duration <= 0
-        ):
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration <= 0:
             raise ValueError("Длительность — число больше нуля.")
         self._task = task
         self._start = start

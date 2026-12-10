@@ -25,10 +25,7 @@ _ROLE_CLASS = {
     (SchedulingModel.level, Role.generator): ("GraphGenerator", GraphGenerator),
     (SchedulingModel.lexicographic, Role.generator): ("GraphGenerator", GraphGenerator),
     (SchedulingModel.critical_path, Role.generator): ("GraphGenerator", GraphGenerator),
-    (SchedulingModel.level, Role.validator): (
-        "LevelGraphValidator",
-        LevelGraphValidator,
-    ),
+    (SchedulingModel.level, Role.validator): ("LevelGraphValidator", LevelGraphValidator),
     (SchedulingModel.lexicographic, Role.validator): (
         "LexicographicGraphValidator",
         LexicographicGraphValidator,
@@ -37,18 +34,12 @@ _ROLE_CLASS = {
         "CriticalPathGraphValidator",
         CriticalPathGraphValidator,
     ),
-    (SchedulingModel.level, Role.strategy): (
-        "LevelScheduleBuilder",
-        LevelScheduleBuilder,
-    ),
+    (SchedulingModel.level, Role.strategy): ("LevelScheduleBuilder", LevelScheduleBuilder),
     (SchedulingModel.lexicographic, Role.strategy): (
         "LexicographicScheduleBuilder",
         LexicographicScheduleBuilder,
     ),
-    (SchedulingModel.critical_path, Role.strategy): (
-        "ScheduleBuilder",
-        ScheduleBuilder,
-    ),
+    (SchedulingModel.critical_path, Role.strategy): ("ScheduleBuilder", ScheduleBuilder),
 }
 
 

@@ -9,10 +9,7 @@ def test_team_names_skip_python_cache():
     names = importer.team_names(SchedulingModel.critical_path, Role.generator)
     assert "demo" in names
     assert "__pycache__" not in names
-    assert (
-        importer.load(SchedulingModel.critical_path, Role.generator, "__pycache__")
-        is None
-    )
+    assert importer.load(SchedulingModel.critical_path, Role.generator, "__pycache__") is None
 
 
 def test_load_demo_and_missing_name():
