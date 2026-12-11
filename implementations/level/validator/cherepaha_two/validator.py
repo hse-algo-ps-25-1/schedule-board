@@ -17,7 +17,11 @@ class LevelGraphValidator(LevelGraphValidatorBase):
         return nx.number_weakly_connected_components(graph)
 
     def cycle(self, graph: nx.DiGraph) -> list[str]:
-        """Имена вершин одного цикла в порядке обхода с возвратом к начальной."""
+        """Имена вершин одного цикла в порядке обхода с возвратом к начальной.
+        Состояния:
+        0 - Вершина не посещена
+        1 - Вершина обрабатывается в текущий момент
+        2 - Вершина обработана"""
         state: dict[Any, int] = {node: 0 for node in graph.nodes()}
         path: list[Any] = []
 
